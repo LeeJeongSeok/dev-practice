@@ -3,6 +3,11 @@
 바이브 코딩 연습용 서버-클라이언트 프로젝트.
 설계: `docs/superpowers/specs/2026-12-04-todo-app-design.md`
 
+## 새 세션을 시작하면
+1. **`docs/PROGRESS.md`를 먼저 읽는다** — 현재 상태, 지금까지 한 일, 다음 할 일 후보
+2. 이유가 궁금한 설정은 `docs/decisions.md`에서 확인한다
+3. 작업을 마치면 같은 커밋에서 `docs/PROGRESS.md`를 갱신하고, 새 결정은 `docs/decisions.md`에 추가한다
+
 ## 구조
 - `server/` — Spring Boot (Java 25, Gradle), 포트 8080
 - `client/` — React + Vite + TypeScript, 포트 5173
