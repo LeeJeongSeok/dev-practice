@@ -102,7 +102,7 @@ describe('useTodos', () => {
     )
   })
 
-  it('toggleTodo가 404로 실패하면 에러를 담고 목록은 그대로 둔다', async () => {
+  it('toggleTodo가 404로 실패하면 에러를 담고 그 할 일을 목록에서 뺀다', async () => {
     vi.mocked(updateTodo).mockRejectedValue(
       new ApiError(404, '할 일을 찾을 수 없습니다. id=1'),
     )
@@ -111,6 +111,30 @@ describe('useTodos', () => {
     await act(() => result.current.toggleTodo(1))
 
     expect(result.current.error).toBe('할 일을 찾을 수 없습니다. id=1')
+    expect(result.current.todos).toEqual([workout])
+  })
+
+  it('removeTodo가 404로 실패하면 에러를 담고 그 할 일을 목록에서 뺀다', async () => {
+    vi.mocked(deleteTodo).mockRejectedValue(
+      new ApiError(404, '할 일을 찾을 수 없습니다. id=2'),
+    )
+    const { result } = await renderLoaded()
+
+    await act(() => result.current.removeTodo(2))
+
+    expect(result.current.error).toBe('할 일을 찾을 수 없습니다. id=2')
+    expect(result.current.todos).toEqual([shopping])
+  })
+
+  it('toggleTodo가 404가 아닌 이유로 실패하면 목록은 그대로 둔다', async () => {
+    vi.mocked(updateTodo).mockRejectedValue(
+      new ApiError(0, '서버에 연결할 수 없습니다.'),
+    )
+    const { result } = await renderLoaded()
+
+    await act(() => result.current.toggleTodo(1))
+
+    expect(result.current.error).toBe('서버에 연결할 수 없습니다.')
     expect(result.current.todos).toEqual([workout, shopping])
   })
 
@@ -157,5 +181,25 @@ describe('useTodos', () => {
     })
 
     expect(deleteTodo).toHaveBeenCalledTimes(1)
+  })
+
+  it('요청이 진행 중인 할 일의 id를 pendingIds로 알려준다', async () => {
+    let finish: (todo: Todo) => void = () => {}
+    vi.mocked(updateTodo).mockImplementation(
+      () => new Promise<Todo>((resolve) => (finish = resolve)),
+    )
+    const { result } = await renderLoaded()
+
+    let request: Promise<void> = Promise.resolve()
+    act(() => {
+      request = result.current.toggleTodo(1)
+    })
+    expect(result.current.pendingIds.has(1)).toBe(true)
+
+    await act(async () => {
+      finish({ ...shopping, completed: true })
+      await request
+    })
+    expect(result.current.pendingIds.has(1)).toBe(false)
   })
 })

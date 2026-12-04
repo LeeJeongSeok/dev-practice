@@ -21,6 +21,8 @@ export function useTodos() {
   const [error, setError] = useState<string | null>(null)
   // 요청이 진행 중인 할 일 id. 렌더링과 무관하게 즉시 확인해야 해서 ref로 둔다.
   const pendingIdsRef = useRef(new Set<number>())
+  // 화면 표시용 복사본 (요청 중인 항목을 비활성화하는 데 쓴다)
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<number>>(new Set())
 
   useEffect(() => {
     let ignore = false
@@ -60,13 +62,19 @@ export function useTodos() {
     if (pendingIds.has(id)) return
 
     pendingIds.add(id)
+    setPendingIds(new Set(pendingIds))
     setError(null)
     try {
       await action()
     } catch (e) {
       setError(toMessage(e))
+      // 다른 곳에서 이미 삭제된 할 일이면 화면에서도 뺀다.
+      if (e instanceof ApiError && e.status === 404) {
+        setTodos((current) => current.filter((todo) => todo.id !== id))
+      }
     } finally {
       pendingIds.delete(id)
+      setPendingIds(new Set(pendingIds))
     }
   }
 
@@ -89,5 +97,13 @@ export function useTodos() {
     })
   }
 
-  return { todos, isLoading, error, addTodo, toggleTodo, removeTodo }
+  return {
+    todos,
+    pendingIds,
+    isLoading,
+    error,
+    addTodo,
+    toggleTodo,
+    removeTodo,
+  }
 }

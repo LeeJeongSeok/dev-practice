@@ -23,20 +23,42 @@ describe('request', () => {
     vi.unstubAllGlobals()
   })
 
+  function sentHeaders(fetchMock: ReturnType<typeof vi.fn>) {
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    return new Headers(init.headers)
+  }
+
   it('성공하면 JSON 본문을 돌려준다', async () => {
     const fetchMock = mockFetch(jsonResponse([{ id: 1 }], 200))
 
     const result = await request<{ id: number }[]>('/api/todos')
 
     expect(result).toEqual([{ id: 1 }])
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:8080/api/todos',
-      expect.objectContaining({
-        headers: expect.objectContaining({
-          'Content-Type': 'application/json',
-        }),
-      }),
-    )
+    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:8080/api/todos')
+  })
+
+  it('본문이 없는 요청에는 Content-Type을 붙이지 않는다', async () => {
+    const fetchMock = mockFetch(jsonResponse([], 200))
+
+    await request('/api/todos')
+
+    expect(sentHeaders(fetchMock).has('Content-Type')).toBe(false)
+  })
+
+  it('본문이 있는 요청에는 JSON Content-Type을 붙인다', async () => {
+    const fetchMock = mockFetch(jsonResponse({ id: 1 }, 201))
+
+    await request('/api/todos', { method: 'POST', body: '{"title":"장보기"}' })
+
+    expect(sentHeaders(fetchMock).get('Content-Type')).toBe('application/json')
+  })
+
+  it('호출한 쪽이 넘긴 헤더는 Headers 객체여도 유지한다', async () => {
+    const fetchMock = mockFetch(jsonResponse([], 200))
+
+    await request('/api/todos', { headers: new Headers({ 'X-Trace': 'abc' }) })
+
+    expect(sentHeaders(fetchMock).get('X-Trace')).toBe('abc')
   })
 
   it('204면 undefined를 돌려준다', async () => {

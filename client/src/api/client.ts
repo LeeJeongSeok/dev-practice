@@ -31,12 +31,15 @@ async function readErrorMessage(response: Response): Promise<string> {
 }
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // 본문이 있을 때만 Content-Type을 붙인다. GET/DELETE에 붙이면 매번 CORS 사전 요청이 생긴다.
+  const headers = new Headers(init?.headers)
+  if (init?.body != null && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
+
   let response: Response
   try {
-    response = await fetch(`${BASE_URL}${path}`, {
-      ...init,
-      headers: { 'Content-Type': 'application/json', ...init?.headers },
-    })
+    response = await fetch(`${BASE_URL}${path}`, { ...init, headers })
   } catch {
     throw new ApiError(0, '서버에 연결할 수 없습니다.')
   }

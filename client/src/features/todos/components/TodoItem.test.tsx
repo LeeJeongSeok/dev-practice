@@ -14,7 +14,14 @@ const todo: Todo = {
 describe('TodoItem', () => {
   it('체크박스를 누르면 onToggle에 id를 전달한다', async () => {
     const onToggle = vi.fn()
-    render(<TodoItem todo={todo} onToggle={onToggle} onRemove={vi.fn()} />)
+    render(
+      <TodoItem
+        todo={todo}
+        isPending={false}
+        onToggle={onToggle}
+        onRemove={vi.fn()}
+      />,
+    )
 
     await userEvent.click(screen.getByRole('checkbox', { name: '장보기' }))
 
@@ -23,7 +30,14 @@ describe('TodoItem', () => {
 
   it('삭제 버튼을 누르면 onRemove에 id를 전달한다', async () => {
     const onRemove = vi.fn()
-    render(<TodoItem todo={todo} onToggle={vi.fn()} onRemove={onRemove} />)
+    render(
+      <TodoItem
+        todo={todo}
+        isPending={false}
+        onToggle={vi.fn()}
+        onRemove={onRemove}
+      />,
+    )
 
     await userEvent.click(screen.getByRole('button', { name: '장보기 삭제' }))
 
@@ -34,11 +48,22 @@ describe('TodoItem', () => {
     render(
       <TodoItem
         todo={{ ...todo, completed: true }}
+        isPending={false}
         onToggle={vi.fn()}
         onRemove={vi.fn()}
       />,
     )
 
     expect(screen.getByRole('checkbox', { name: '장보기' })).toBeChecked()
+  })
+
+  it('요청이 진행 중이면 체크박스와 삭제 버튼을 비활성화한다', () => {
+    render(
+      <TodoItem todo={todo} isPending onToggle={vi.fn()} onRemove={vi.fn()} />,
+    )
+
+    expect(screen.getByRole('checkbox', { name: '장보기' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '장보기 삭제' })).toBeDisabled()
+    expect(screen.getByRole('listitem')).toHaveAttribute('aria-busy', 'true')
   })
 })

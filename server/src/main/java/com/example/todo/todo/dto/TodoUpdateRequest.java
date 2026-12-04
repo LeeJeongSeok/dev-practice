@@ -11,6 +11,11 @@ public record TodoUpdateRequest(
         String title,
         Boolean completed) {
 
+    /** 검증 전에 앞뒤 공백을 제거해, 길이 제한이 실제 저장될 제목 기준으로 적용되게 한다. */
+    public TodoUpdateRequest {
+        title = title == null ? null : title.strip();
+    }
+
     @AssertTrue(message = "제목을 입력해 주세요.")
     public boolean isTitleValid() {
         return title == null || !title.isBlank();
