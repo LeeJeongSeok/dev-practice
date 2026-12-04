@@ -1,10 +1,14 @@
 package com.example.todo.todo;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -13,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.todo.todo.dto.TodoCreateRequest;
 import com.example.todo.todo.dto.TodoResponse;
+import com.example.todo.todo.dto.TodoUpdateRequest;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -87,5 +92,57 @@ class TodoControllerTest {
                         .content("{title:"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void 완료로_PATCH하면_200과_바뀐_할일을_반환한다() throws Exception {
+        given(todoService.update(eq(1L), any(TodoUpdateRequest.class)))
+                .willReturn(new TodoResponse(1L, "장보기", true, CREATED_AT));
+
+        mockMvc.perform(patch("/api/todos/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"completed\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completed").value(true));
+    }
+
+    @Test
+    void 삭제하면_204와_빈_본문을_반환한다() throws Exception {
+        mockMvc.perform(delete("/api/todos/1"))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+
+        verify(todoService).delete(1L);
+    }
+
+    @Test
+    void 없는_id에_PATCH하면_404_ProblemDetail을_반환한다() throws Exception {
+        given(todoService.update(eq(99L), any(TodoUpdateRequest.class)))
+                .willThrow(new TodoNotFoundException(99L));
+
+        mockMvc.perform(patch("/api/todos/99")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"completed\":true}"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("할 일을 찾을 수 없습니다. id=99"));
+    }
+
+    @Test
+    void 없는_id에_DELETE하면_404를_반환한다() throws Exception {
+        willThrow(new TodoNotFoundException(99L)).given(todoService).delete(99L);
+
+        mockMvc.perform(delete("/api/todos/99"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void 공백_제목으로_PATCH하면_400을_반환한다() throws Exception {
+        mockMvc.perform(patch("/api/todos/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(todoService, never()).update(any(), any());
     }
 }
