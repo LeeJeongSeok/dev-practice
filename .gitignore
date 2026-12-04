@@ -1,0 +1,11 @@
+.DS_Store
+.idea/
+*.iml
+.superpowers/
+client-CLAUDE.md.bak
+server/build/
+server/.gradle/
+server/data/
+client/node_modules/
+client/dist/
+client/.env.local
