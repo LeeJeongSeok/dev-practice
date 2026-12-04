@@ -163,4 +163,32 @@ class TodoControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("제목을 입력해 주세요."));
     }
+
+    @Test
+    void 앞뒤_공백을_빼면_백자인_제목은_생성할_수_있다() throws Exception {
+        String title = "가".repeat(100);
+        given(todoService.create(any(TodoCreateRequest.class)))
+                .willReturn(new TodoResponse(1L, title, false, CREATED_AT));
+
+        mockMvc.perform(post("/api/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"  " + title + "  \"}"))
+                .andExpect(status().isCreated());
+
+        verify(todoService).create(new TodoCreateRequest(title));
+    }
+
+    @Test
+    void 앞뒤_공백을_빼면_백자인_제목으로_수정할_수_있다() throws Exception {
+        String title = "가".repeat(100);
+        given(todoService.update(eq(1L), any(TodoUpdateRequest.class)))
+                .willReturn(new TodoResponse(1L, title, false, CREATED_AT));
+
+        mockMvc.perform(patch("/api/todos/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"  " + title + "  \"}"))
+                .andExpect(status().isOk());
+
+        verify(todoService).update(1L, new TodoUpdateRequest(title, null));
+    }
 }
