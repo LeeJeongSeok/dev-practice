@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../../../api/client'
 import {
   createTodo,
@@ -19,6 +19,8 @@ export function useTodos() {
   const [todos, setTodos] = useState<Todo[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // 요청이 진행 중인 할 일 id. 렌더링과 무관하게 즉시 확인해야 해서 ref로 둔다.
+  const pendingIdsRef = useRef(new Set<number>())
 
   useEffect(() => {
     let ignore = false
@@ -52,29 +54,39 @@ export function useTodos() {
     }
   }
 
+  /** 같은 할 일에 대한 요청이 진행 중이면 새 요청을 무시한다. */
+  async function runExclusive(id: number, action: () => Promise<void>) {
+    const pendingIds = pendingIdsRef.current
+    if (pendingIds.has(id)) return
+
+    pendingIds.add(id)
+    setError(null)
+    try {
+      await action()
+    } catch (e) {
+      setError(toMessage(e))
+    } finally {
+      pendingIds.delete(id)
+    }
+  }
+
   async function toggleTodo(id: number): Promise<void> {
     const target = todos.find((todo) => todo.id === id)
     if (!target) return
 
-    setError(null)
-    try {
+    await runExclusive(id, async () => {
       const updated = await updateTodo(id, { completed: !target.completed })
       setTodos((current) =>
         current.map((todo) => (todo.id === id ? updated : todo)),
       )
-    } catch (e) {
-      setError(toMessage(e))
-    }
+    })
   }
 
   async function removeTodo(id: number): Promise<void> {
-    setError(null)
-    try {
+    await runExclusive(id, async () => {
       await deleteTodo(id)
       setTodos((current) => current.filter((todo) => todo.id !== id))
-    } catch (e) {
-      setError(toMessage(e))
-    }
+    })
   }
 
   return { todos, isLoading, error, addTodo, toggleTodo, removeTodo }
