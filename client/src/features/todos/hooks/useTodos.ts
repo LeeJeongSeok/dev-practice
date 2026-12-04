@@ -65,6 +65,10 @@ export function useTodos() {
       await action()
     } catch (e) {
       setError(toMessage(e))
+      // 다른 곳에서 이미 삭제된 할 일이면 화면에서도 뺀다.
+      if (e instanceof ApiError && e.status === 404) {
+        setTodos((current) => current.filter((todo) => todo.id !== id))
+      }
     } finally {
       pendingIds.delete(id)
     }
