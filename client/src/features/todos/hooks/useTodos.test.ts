@@ -123,4 +123,39 @@ describe('useTodos', () => {
     expect(deleteTodo).toHaveBeenCalledWith(2)
     expect(result.current.todos).toEqual([shopping])
   })
+
+  it('같은 할 일의 완료 요청이 끝나기 전에 다시 누르면 무시한다', async () => {
+    let finish: (todo: Todo) => void = () => {}
+    vi.mocked(updateTodo).mockImplementation(
+      () => new Promise<Todo>((resolve) => (finish = resolve)),
+    )
+    const { result } = await renderLoaded()
+
+    await act(async () => {
+      void result.current.toggleTodo(1)
+      void result.current.toggleTodo(1)
+      finish({ ...shopping, completed: true })
+    })
+
+    expect(updateTodo).toHaveBeenCalledTimes(1)
+    expect(result.current.todos.find((todo) => todo.id === 1)?.completed).toBe(
+      true,
+    )
+  })
+
+  it('같은 할 일의 삭제 요청이 끝나기 전에 다시 누르면 무시한다', async () => {
+    let finish: () => void = () => {}
+    vi.mocked(deleteTodo).mockImplementation(
+      () => new Promise<void>((resolve) => (finish = resolve)),
+    )
+    const { result } = await renderLoaded()
+
+    await act(async () => {
+      void result.current.removeTodo(2)
+      void result.current.removeTodo(2)
+      finish()
+    })
+
+    expect(deleteTodo).toHaveBeenCalledTimes(1)
+  })
 })
