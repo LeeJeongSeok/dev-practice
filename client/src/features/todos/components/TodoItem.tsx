@@ -2,17 +2,32 @@ import type { Todo } from '../types'
 
 type TodoItemProps = {
   todo: Todo
+  isPending: boolean
   onToggle: (id: number) => void
   onRemove: (id: number) => void
 }
 
-export function TodoItem({ todo, onToggle, onRemove }: TodoItemProps) {
+export function TodoItem({
+  todo,
+  isPending,
+  onToggle,
+  onRemove,
+}: TodoItemProps) {
+  const className = [
+    'todo-item',
+    todo.completed && 'completed',
+    isPending && 'pending',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <li className={todo.completed ? 'todo-item completed' : 'todo-item'}>
+    <li className={className} aria-busy={isPending}>
       <label className="todo-label">
         <input
           type="checkbox"
           checked={todo.completed}
+          disabled={isPending}
           onChange={() => onToggle(todo.id)}
         />
         <span className="todo-title">{todo.title}</span>
@@ -21,6 +36,7 @@ export function TodoItem({ todo, onToggle, onRemove }: TodoItemProps) {
         type="button"
         className="todo-remove"
         aria-label={`${todo.title} 삭제`}
+        disabled={isPending}
         onClick={() => onRemove(todo.id)}
       >
         ✕
