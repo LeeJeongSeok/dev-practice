@@ -65,10 +65,29 @@ describe('useTodos', () => {
     vi.mocked(createTodo).mockResolvedValue(created)
     const { result } = await renderLoaded()
 
-    await act(() => result.current.addTodo('청소'))
+    let succeeded = false
+    await act(async () => {
+      succeeded = await result.current.addTodo('청소')
+    })
 
+    expect(succeeded).toBe(true)
     expect(createTodo).toHaveBeenCalledWith('청소')
     expect(result.current.todos[0]).toEqual(created)
+  })
+
+  it('addTodo가 실패하면 false를 돌려주고 에러를 담는다', async () => {
+    vi.mocked(createTodo).mockRejectedValue(
+      new ApiError(0, '서버에 연결할 수 없습니다.'),
+    )
+    const { result } = await renderLoaded()
+
+    let succeeded = true
+    await act(async () => {
+      succeeded = await result.current.addTodo('청소')
+    })
+
+    expect(succeeded).toBe(false)
+    expect(result.current.error).toBe('서버에 연결할 수 없습니다.')
   })
 
   it('toggleTodo는 완료 상태를 반대로 바꿔 요청하고 응답으로 교체한다', async () => {

@@ -39,13 +39,16 @@ export function useTodos() {
     }
   }, [])
 
-  async function addTodo(title: string): Promise<void> {
+  /** 추가에 성공하면 true, 실패하면 false를 돌려준다. */
+  async function addTodo(title: string): Promise<boolean> {
     setError(null)
     try {
       const created = await createTodo(title)
       setTodos((current) => [created, ...current])
+      return true
     } catch (e) {
       setError(toMessage(e))
+      return false
     }
   }
 

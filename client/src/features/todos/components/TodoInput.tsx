@@ -3,7 +3,8 @@ import { useState, type FormEvent } from 'react'
 const MAX_TITLE_LENGTH = 100
 
 type TodoInputProps = {
-  onAdd: (title: string) => Promise<void>
+  /** 추가에 성공하면 true를 돌려준다. 실패하면 입력 내용을 남겨 둔다. */
+  onAdd: (title: string) => Promise<boolean>
 }
 
 export function TodoInput({ onAdd }: TodoInputProps) {
@@ -17,8 +18,10 @@ export function TodoInput({ onAdd }: TodoInputProps) {
 
     setIsSubmitting(true)
     try {
-      await onAdd(trimmed)
-      setTitle('')
+      const succeeded = await onAdd(trimmed)
+      if (succeeded) {
+        setTitle('')
+      }
     } finally {
       setIsSubmitting(false)
     }
