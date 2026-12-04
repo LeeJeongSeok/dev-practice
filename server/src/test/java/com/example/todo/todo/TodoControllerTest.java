@@ -145,4 +145,22 @@ class TodoControllerTest {
 
         verify(todoService, never()).update(any(), any());
     }
+
+    @Test
+    void 검증에_실패하면_detail에_한글_안내문을_담는다() throws Exception {
+        mockMvc.perform(post("/api/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("제목을 입력해 주세요."));
+    }
+
+    @Test
+    void 공백_제목으로_PATCH하면_detail에_한글_안내문을_담는다() throws Exception {
+        mockMvc.perform(patch("/api/todos/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("제목을 입력해 주세요."));
+    }
 }

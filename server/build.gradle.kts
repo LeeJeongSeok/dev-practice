@@ -31,4 +31,6 @@ dependencies {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	// 테스트는 메모리 DB를 사용해, 실행 중인 서버의 파일 DB(./data/todo-db)와 충돌하지 않게 한다.
+	systemProperty("spring.datasource.url", "jdbc:h2:mem:testdb")
 }
