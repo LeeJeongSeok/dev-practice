@@ -5,7 +5,8 @@
 
 ## 1. 기술 스택
 - React + Vite + TypeScript (`npm create vite@latest` 의 `react-ts` 템플릿)
-- 린트/포맷: ESLint + Prettier
+- 린트/포맷: oxlint (Vite 템플릿 기본, `.oxlintrc.json`) + Prettier
+  - TypeScript 7은 ESLint(typescript-eslint)가 쓰는 API를 제공하지 않아 oxlint를 사용한다. (2026-12-04 사용자 결정)
 - 테스트: Vitest + React Testing Library
 - 상태 관리·데이터 패칭 라이브러리(Redux, React Query 등)는 지금 범위에서 쓰지 않는다. `useState`, `useEffect`, 커스텀 훅으로 충분하다.
 - 새 패키지는 꼭 필요할 때만 추가하고, 추가 이유를 설명한다.
