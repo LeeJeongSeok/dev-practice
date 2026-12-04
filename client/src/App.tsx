@@ -7,8 +7,15 @@ import { useTodos } from './features/todos/hooks/useTodos'
 import type { TodoFilter as Filter } from './features/todos/types'
 
 function App() {
-  const { todos, isLoading, error, addTodo, toggleTodo, removeTodo } =
-    useTodos()
+  const {
+    todos,
+    pendingIds,
+    isLoading,
+    error,
+    addTodo,
+    toggleTodo,
+    removeTodo,
+  } = useTodos()
   const [filter, setFilter] = useState<Filter>('all')
 
   const visibleTodos = filterTodos(todos, filter)
@@ -30,6 +37,7 @@ function App() {
         <>
           <TodoList
             todos={visibleTodos}
+            pendingIds={pendingIds}
             onToggle={toggleTodo}
             onRemove={removeTodo}
           />

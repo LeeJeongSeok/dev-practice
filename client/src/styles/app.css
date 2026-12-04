@@ -132,3 +132,11 @@ body {
   font-size: 0.875rem;
   text-align: right;
 }
+
+.todo-item.pending {
+  opacity: 0.5;
+}
+
+.todo-remove:disabled {
+  cursor: default;
+}

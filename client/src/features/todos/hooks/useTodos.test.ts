@@ -182,4 +182,24 @@ describe('useTodos', () => {
 
     expect(deleteTodo).toHaveBeenCalledTimes(1)
   })
+
+  it('요청이 진행 중인 할 일의 id를 pendingIds로 알려준다', async () => {
+    let finish: (todo: Todo) => void = () => {}
+    vi.mocked(updateTodo).mockImplementation(
+      () => new Promise<Todo>((resolve) => (finish = resolve)),
+    )
+    const { result } = await renderLoaded()
+
+    let request: Promise<void> = Promise.resolve()
+    act(() => {
+      request = result.current.toggleTodo(1)
+    })
+    expect(result.current.pendingIds.has(1)).toBe(true)
+
+    await act(async () => {
+      finish({ ...shopping, completed: true })
+      await request
+    })
+    expect(result.current.pendingIds.has(1)).toBe(false)
+  })
 })
