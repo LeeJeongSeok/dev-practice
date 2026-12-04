@@ -7,7 +7,11 @@ function mockFetch(response: Response) {
   return fetchMock
 }
 
-function jsonResponse(body: unknown, status: number, contentType = 'application/json') {
+function jsonResponse(
+  body: unknown,
+  status: number,
+  contentType = 'application/json',
+) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'Content-Type': contentType },
@@ -28,7 +32,9 @@ describe('request', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       'http://localhost:8080/api/todos',
       expect.objectContaining({
-        headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
+        headers: expect.objectContaining({
+          'Content-Type': 'application/json',
+        }),
       }),
     )
   })
@@ -36,13 +42,19 @@ describe('request', () => {
   it('204면 undefined를 돌려준다', async () => {
     mockFetch(new Response(null, { status: 204 }))
 
-    await expect(request('/api/todos/1', { method: 'DELETE' })).resolves.toBeUndefined()
+    await expect(
+      request('/api/todos/1', { method: 'DELETE' }),
+    ).resolves.toBeUndefined()
   })
 
   it('실패 응답이면 ProblemDetail의 detail을 메시지로 가진 ApiError를 던진다', async () => {
     mockFetch(
       jsonResponse(
-        { title: 'Not Found', status: 404, detail: '할 일을 찾을 수 없습니다. id=99' },
+        {
+          title: 'Not Found',
+          status: 404,
+          detail: '할 일을 찾을 수 없습니다. id=99',
+        },
         404,
         'application/problem+json',
       ),
@@ -56,7 +68,10 @@ describe('request', () => {
   })
 
   it('서버에 연결할 수 없으면 status 0인 ApiError를 던진다', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+    )
 
     const error = await request('/api/todos').catch((e: unknown) => e)
 

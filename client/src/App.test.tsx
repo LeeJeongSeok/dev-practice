@@ -9,8 +9,18 @@ vi.mock('./api/todos')
 describe('App', () => {
   beforeEach(() => {
     vi.mocked(getTodos).mockResolvedValue([
-      { id: 1, title: '장보기', completed: false, createdAt: '2026-12-04T10:00:00Z' },
-      { id: 2, title: '운동', completed: true, createdAt: '2026-12-04T11:00:00Z' },
+      {
+        id: 1,
+        title: '장보기',
+        completed: false,
+        createdAt: '2026-12-04T10:00:00Z',
+      },
+      {
+        id: 2,
+        title: '운동',
+        completed: true,
+        createdAt: '2026-12-04T11:00:00Z',
+      },
     ])
   })
 
@@ -22,7 +32,10 @@ describe('App', () => {
 
     expect(screen.getByText('운동')).toBeInTheDocument()
     expect(screen.queryByText('장보기')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '완료' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '완료' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   it('남은 할 일 개수를 보여준다', async () => {

@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTodo, deleteTodo, getTodos, updateTodo } from './todos'
 
-const todo = { id: 1, title: '장보기', completed: false, createdAt: '2026-12-04T10:00:00Z' }
+const todo = {
+  id: 1,
+  title: '장보기',
+  completed: false,
+  createdAt: '2026-12-04T10:00:00Z',
+}
 
 describe('todos API', () => {
   let fetchMock: ReturnType<typeof vi.fn>
@@ -21,14 +26,20 @@ describe('todos API', () => {
   })
 
   function lastCall() {
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit | undefined]
+    const [url, init] = fetchMock.mock.calls[0] as [
+      string,
+      RequestInit | undefined,
+    ]
     return { url, method: init?.method ?? 'GET', body: init?.body }
   }
 
   it('getTodos는 GET /api/todos를 호출한다', async () => {
     await getTodos()
 
-    expect(lastCall()).toMatchObject({ url: 'http://localhost:8080/api/todos', method: 'GET' })
+    expect(lastCall()).toMatchObject({
+      url: 'http://localhost:8080/api/todos',
+      method: 'GET',
+    })
   })
 
   it('createTodo는 제목을 담아 POST /api/todos를 호출한다', async () => {
@@ -56,6 +67,9 @@ describe('todos API', () => {
 
     await deleteTodo(1)
 
-    expect(lastCall()).toMatchObject({ url: 'http://localhost:8080/api/todos/1', method: 'DELETE' })
+    expect(lastCall()).toMatchObject({
+      url: 'http://localhost:8080/api/todos/1',
+      method: 'DELETE',
+    })
   })
 })

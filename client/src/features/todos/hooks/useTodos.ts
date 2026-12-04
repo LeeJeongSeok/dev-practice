@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '../../../api/client'
-import { createTodo, deleteTodo, getTodos, updateTodo } from '../../../api/todos'
+import {
+  createTodo,
+  deleteTodo,
+  getTodos,
+  updateTodo,
+} from '../../../api/todos'
 import type { Todo } from '../types'
 
 function toMessage(error: unknown): string {
@@ -51,7 +56,9 @@ export function useTodos() {
     setError(null)
     try {
       const updated = await updateTodo(id, { completed: !target.completed })
-      setTodos((current) => current.map((todo) => (todo.id === id ? updated : todo)))
+      setTodos((current) =>
+        current.map((todo) => (todo.id === id ? updated : todo)),
+      )
     } catch (e) {
       setError(toMessage(e))
     }

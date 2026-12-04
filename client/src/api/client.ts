@@ -1,4 +1,5 @@
-const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
+const BASE_URL: string =
+  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
 
 export class ApiError extends Error {
   readonly status: number
@@ -19,7 +20,11 @@ type ProblemDetail = {
 async function readErrorMessage(response: Response): Promise<string> {
   try {
     const problem = (await response.json()) as ProblemDetail
-    return problem.detail ?? problem.title ?? `요청에 실패했습니다. (${response.status})`
+    return (
+      problem.detail ??
+      problem.title ??
+      `요청에 실패했습니다. (${response.status})`
+    )
   } catch {
     return `요청에 실패했습니다. (${response.status})`
   }

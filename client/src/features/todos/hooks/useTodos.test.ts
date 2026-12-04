@@ -1,14 +1,29 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../../api/client'
-import { createTodo, deleteTodo, getTodos, updateTodo } from '../../../api/todos'
+import {
+  createTodo,
+  deleteTodo,
+  getTodos,
+  updateTodo,
+} from '../../../api/todos'
 import type { Todo } from '../types'
 import { useTodos } from './useTodos'
 
 vi.mock('../../../api/todos')
 
-const shopping: Todo = { id: 1, title: '장보기', completed: false, createdAt: '2026-12-04T10:00:00Z' }
-const workout: Todo = { id: 2, title: '운동', completed: true, createdAt: '2026-12-04T11:00:00Z' }
+const shopping: Todo = {
+  id: 1,
+  title: '장보기',
+  completed: false,
+  createdAt: '2026-12-04T10:00:00Z',
+}
+const workout: Todo = {
+  id: 2,
+  title: '운동',
+  completed: true,
+  createdAt: '2026-12-04T11:00:00Z',
+}
 
 async function renderLoaded() {
   const hook = renderHook(() => useTodos())
@@ -30,7 +45,9 @@ describe('useTodos', () => {
   })
 
   it('서버에 연결할 수 없으면 에러 메시지를 담는다', async () => {
-    vi.mocked(getTodos).mockRejectedValue(new ApiError(0, '서버에 연결할 수 없습니다.'))
+    vi.mocked(getTodos).mockRejectedValue(
+      new ApiError(0, '서버에 연결할 수 없습니다.'),
+    )
 
     const { result } = await renderLoaded()
 
@@ -39,7 +56,12 @@ describe('useTodos', () => {
   })
 
   it('addTodo는 서버가 돌려준 할 일을 목록 맨 앞에 추가한다', async () => {
-    const created: Todo = { id: 3, title: '청소', completed: false, createdAt: '2026-12-04T12:00:00Z' }
+    const created: Todo = {
+      id: 3,
+      title: '청소',
+      completed: false,
+      createdAt: '2026-12-04T12:00:00Z',
+    }
     vi.mocked(createTodo).mockResolvedValue(created)
     const { result } = await renderLoaded()
 
@@ -56,11 +78,15 @@ describe('useTodos', () => {
     await act(() => result.current.toggleTodo(1))
 
     expect(updateTodo).toHaveBeenCalledWith(1, { completed: true })
-    expect(result.current.todos.find((todo) => todo.id === 1)?.completed).toBe(true)
+    expect(result.current.todos.find((todo) => todo.id === 1)?.completed).toBe(
+      true,
+    )
   })
 
   it('toggleTodo가 404로 실패하면 에러를 담고 목록은 그대로 둔다', async () => {
-    vi.mocked(updateTodo).mockRejectedValue(new ApiError(404, '할 일을 찾을 수 없습니다. id=1'))
+    vi.mocked(updateTodo).mockRejectedValue(
+      new ApiError(404, '할 일을 찾을 수 없습니다. id=1'),
+    )
     const { result } = await renderLoaded()
 
     await act(() => result.current.toggleTodo(1))

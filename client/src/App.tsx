@@ -7,7 +7,8 @@ import { useTodos } from './features/todos/hooks/useTodos'
 import type { TodoFilter as Filter } from './features/todos/types'
 
 function App() {
-  const { todos, isLoading, error, addTodo, toggleTodo, removeTodo } = useTodos()
+  const { todos, isLoading, error, addTodo, toggleTodo, removeTodo } =
+    useTodos()
   const [filter, setFilter] = useState<Filter>('all')
 
   const visibleTodos = filterTodos(todos, filter)
@@ -27,7 +28,11 @@ function App() {
         <p>불러오는 중...</p>
       ) : (
         <>
-          <TodoList todos={visibleTodos} onToggle={toggleTodo} onRemove={removeTodo} />
+          <TodoList
+            todos={visibleTodos}
+            onToggle={toggleTodo}
+            onRemove={removeTodo}
+          />
           <p className="todo-count">남은 할 일 {remainingCount}개</p>
         </>
       )}

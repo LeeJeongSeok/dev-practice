@@ -27,11 +27,16 @@ describe('TodoInput', () => {
 
   it('추가 요청이 끝나기 전에는 버튼이 비활성화되어 중복 추가되지 않는다', async () => {
     let finish: () => void = () => {}
-    const onAdd = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
+    const onAdd = vi.fn(
+      () => new Promise<void>((resolve) => (finish = resolve)),
+    )
     render(<TodoInput onAdd={onAdd} />)
     const button = screen.getByRole('button', { name: '추가' })
 
-    await userEvent.type(screen.getByRole('textbox', { name: '할 일' }), '장보기')
+    await userEvent.type(
+      screen.getByRole('textbox', { name: '할 일' }),
+      '장보기',
+    )
     await userEvent.click(button)
     await userEvent.click(button)
 
@@ -43,6 +48,9 @@ describe('TodoInput', () => {
   it('제목은 최대 100자까지 입력할 수 있다', () => {
     render(<TodoInput onAdd={vi.fn()} />)
 
-    expect(screen.getByRole('textbox', { name: '할 일' })).toHaveAttribute('maxLength', '100')
+    expect(screen.getByRole('textbox', { name: '할 일' })).toHaveAttribute(
+      'maxLength',
+      '100',
+    )
   })
 })
